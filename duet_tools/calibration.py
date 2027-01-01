@@ -992,7 +992,12 @@ def _loading_weighted_average(moisture: np.ndarray, loading: np.ndarray) -> np.n
     """
     Vertically integrate moisture by a weighted mean, where the weights come from cell bulk density
     """
-    weights = _maxmin_calibration(loading, max=1.0, min=0)
+    positive = loading[loading > 0]
+    if positive.size == 0 or positive.min() == positive.max():
+        # No density range to rescale. Average the unmasked layers equally.
+        weights = np.ones_like(loading, dtype=float)
+    else:
+        weights = _maxmin_calibration(loading, max=1.0, min=0)
     weights[weights == 0] = 0.01
     masked = np.ma.masked_array(moisture, moisture == 0)
     averaged = np.ma.average(masked, axis=0, weights=weights)

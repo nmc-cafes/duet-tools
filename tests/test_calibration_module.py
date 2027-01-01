@@ -22,6 +22,7 @@ from duet_tools.calibration import (
     set_moisture,
     set_depth,
     calibrate,
+    _loading_weighted_average,
     _maxmin_calibration,
 )
 
@@ -491,3 +492,13 @@ def plot_array(x, title):
     plt.colorbar()
     plt.title(title, fontsize=18)
     plt.show()
+
+
+@pytest.mark.parametrize("levels", [(0, 0), (0, 3), (3, 3)])
+def test_uniform_moisture_weights_without_loading_range(levels):
+    moisture = np.array([[[2, 0, 0]], [[6, 8, 0]]], dtype=float)
+    loading = np.broadcast_to(np.array(levels)[:, None, None], moisture.shape)
+
+    result = _loading_weighted_average(moisture, loading)
+
+    np.testing.assert_allclose(result, [[4, 8, 0]])
